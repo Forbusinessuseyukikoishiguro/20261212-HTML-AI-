@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>開発スキル・プロンプト ジェネレーター</title>
+<style>
+:root{--main:#183b63;--accent:#3978b8;--bg:#f3f7fb;--soft:#e8f1fa;--line:#cbd8e6;--text:#203044;--mark:#fff1a8;--white:#fff;--ok:#18794e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65}
+header{background:linear-gradient(120deg,#183b63,#3978b8);color:white;padding:28px 20px}header .inner,main{max-width:1120px;margin:auto}h1{font-size:clamp(1.5rem,3vw,2.15rem);margin:0 0 8px}header p{margin:0;opacity:.94}
+main{padding:22px 16px 60px}.layout{display:grid;grid-template-columns:270px 1fr;gap:18px;align-items:start}
+nav,.panel,.output-card{background:var(--white);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 16px #193b6310}
+nav{padding:14px;position:sticky;top:12px}nav strong{display:block;margin:4px 8px 10px;color:var(--main)}nav button{width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:9px;color:var(--text);cursor:pointer;font:inherit}nav button.active,nav button:hover{background:var(--soft);color:var(--main);font-weight:700}
+.panel{padding:22px}.section{display:none}.section.active{display:block}h2{margin:0 0 8px;color:var(--main);font-size:1.35rem}h3{color:var(--main);font-size:1.05rem;margin:22px 0 8px}.lead{color:#52677e;margin:0 0 18px}
+label{display:block;font-weight:650;margin:13px 0 5px}input,textarea,select{width:100%;padding:10px 12px;border:1px solid #b9c9da;border-radius:8px;font:inherit;background:#fff;color:var(--text)}textarea{min-height:88px;resize:vertical}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button.action{border:0;border-radius:9px;background:var(--accent);color:#fff;padding:10px 15px;font:inherit;font-weight:700;cursor:pointer;margin:8px 6px 0 0}button.secondary{background:#e8eef5;color:var(--main)}button.action:hover{filter:brightness(.94)}
+.output-card{margin-top:18px;padding:16px}.output-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.output-head h3{margin:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8fb;border:1px solid var(--line);border-radius:9px;padding:14px;margin:12px 0 0;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;max-height:520px;overflow:auto}
+.small{font-size:.9rem;color:#60758a}.pill{display:inline-block;background:var(--soft);color:var(--main);border-radius:20px;padding:3px 9px;font-size:.8rem;font-weight:700}.checklist label{font-weight:400;display:flex;gap:9px;align-items:flex-start}.checklist input{width:auto;margin-top:6px}
+.prompt-list details{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;background:#fff}.prompt-list summary{font-weight:700;color:var(--main);cursor:pointer}.prompt-list textarea{min-height:150px;font-family:ui-monospace,monospace;font-size:13px}
+footer{text-align:center;color:#71849a;font-size:.85rem;padding:20px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}nav{position:static;display:grid;grid-template-columns:1fr 1fr}nav strong{grid-column:1/-1}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="inner"><h1>開発スキル・プロンプト ジェネレーター</h1><p>入力して生成 → コピー。講義HTML、自動生成・手動制作、AI依頼文をまとめて作成できます。</p></div></header>
+<main><div class="layout">
+<nav aria-label="メニュー"><strong>作成メニュー</strong>
+<button class="active" data-tab="basic">① 基本仕様テンプレート</button>
+<button data-tab="audience">② 対象者別説明</button>
+<button data-tab="prompts">③ AI依頼プロンプト P1〜P12</button>
+<button data-tab="manual">④ 手動HTML制作テンプレート</button>
+<button data-tab="check">⑤ 品質チェックリスト</button>
+<button data-tab="all">⑥ 全テンプレート一括生成</button>
+</nav>
+<div class="panel">
+<section class="section active" id="basic">
+<h2>① 基本仕様テンプレート</h2><p class="lead">プロジェクト情報を入力すると、開発向けの説明書を生成します。</p>
+<div class="grid2">
+<div><label for="skill">スキル・ツール名</label><input id="skill" value="講義HTMLツール"></div>
+<div><label for="version">バージョン</label><input id="version" value="1.0.0"></div>
+<div><label for="theme">テーマ・目的</label><input id="theme" value="Markdown原稿から講義HTMLを作成する"></div>
+<div><label for="aud">対象者</label><input id="aud" value="講師・新人エンジニア・教材制作者"></div>
+<div><label for="tech">使用技術</label><input id="tech" value="Markdown・HTML・CSS・JavaScript・Python"></div>
+<div><label for="method">制作方法</label><select id="method"><option>自動生成・手動制作の両方</option><option>自動生成</option><option>手動制作</option></select></div>
+</div>
+<label for="problem">現状の課題</label><textarea id="problem">教材の形式やデザインを統一し、制作・修正の手間を減らしたい。</textarea>
+<label for="inputs">入力ファイル</label><input id="inputs" value="原稿.md、design.yaml">
+<label for="outputs">出力ファイル</label><input id="outputs" value="講義.html">
+<label for="flow">処理の流れ</label><textarea id="flow">原稿を準備 → デザイン設定 → HTML生成または手動制作 → ブラウザ確認 → テスト → 配布</textarea>
+<button class="action" onclick="generateBasic()">仕様テンプレートを生成</button>
+<div class="output-card"><div class="output-head"><h3>生成結果</h3><button class="action" onclick="copyText('basicOut')">コピー</button></div><pre id="basicOut">入力して「仕様テンプレートを生成」を押してください。</pre></div>
+</section>
+
+<section class="section" id="audience">
+<h2>② 対象者別説明テンプレート</h2><p class="lead">説明する相手に合わせて、伝える内容を整理します。</p>
+<div class="grid2">
+<div><label for="product">ツール名</label><input id="product" value="講義HTMLツール"></div>
+<div><label for="benefit">主な価値</label><input id="benefit" value="原稿から形式のそろった講義HTMLを作れる"></div>
+</div>
+<label for="limits">制約・未確認事項</label><textarea id="limits">ブラウザ差異やスマートフォン表示は、対象環境で別途確認する。</textarea>
+<button class="action" onclick="generateAudience()">対象者別説明を生成</button>
+<div class="output-card"><div class="output-head"><h3>生成結果</h3><button class="action" onclick="copyText('audOut')">コピー</button></div><pre id="audOut">生成結果がここに表示されます。</pre></div>
+</section>
+
+<section class="section" id="prompts">
+<h2>③ AI依頼プロンプト集</h2><p class="lead">P1〜P12を個別にコピーできます。「〔 〕」を書き換えて利用してください。</p>
+<div class="prompt-list" id="promptList"></div>
+<button class="action" onclick="copyAllPrompts()">P1〜P12をまとめてコピー</button>
+</section>
+
+<section class="section" id="manual">
+<h2>④ 手動HTML制作テンプレート</h2><p class="lead">スクリプトを使わず、テキストエディタとブラウザで作るためのHTML骨組みです。</p>
+<label for="htmlTitle">講義タイトル</label><input id="htmlTitle" value="講義の題名">
+<label for="htmlBody">本文（HTML）</label><textarea id="htmlBody" rows="7"><section class="plan">
+  <p class="plan-title">時間割（合計 10分）</p>
+  <p>講義：10分</p>
+</section>
+<main>
+  <h2 id="s1">【講義】タイトル（10分）</h2>
+  <div class="box note"><p class="box-title">ポイント</p><p>ここに本文を書く。</p></div>
+  <p><mark>大事な一文</mark></p>
+</main></textarea>
+<label for="manualCss">CSS（必要に応じて変更）</label><textarea id="manualCss" rows="5">:root{--main:#183b63;--accent:#3978b8;--bg:#f3f7fb;--text:#203044;--line:#cbd8e6}
+body{font-family:system-ui,sans-serif;line-height:1.7;color:var(--text);background:var(--bg);margin:0;padding:24px}
+.page{max-width:1000px;margin:auto;background:white;padding:28px;border-radius:14px}
+h1,h2{color:var(--main)}.box{padding:14px;border-left:5px solid var(--accent);background:#e8f1fa;margin:16px 0}
+mark{background:#fff1a8}.copy{padding:8px 12px}</textarea>
+<button class="action" onclick="generateHtml()">HTMLファイル内容を生成</button>
+<button class="action secondary" onclick="downloadHtml()">HTMLファイルとして保存</button>
+<div class="output-card"><div class="output-head"><h3>HTMLプレビュー用ソース</h3><button class="action" onclick="copyText('htmlOut')">ソースをコピー</button></div><pre id="htmlOut">生成するとここにHTMLが表示されます。</pre></div>
+<p class="small">注：この簡易ひな形は基本骨組みです。コピー機能や印刷用CSSなどは、必要に応じて追加・検証してください。</p>
+</section>
+
+<section class="section" id="check">
+<h2>⑤ 品質チェックリスト</h2><p class="lead">作成後にチェックを入れて、確認漏れを防ぎます。</p>
+<div class="checklist" id="checks">
+<label><input type="checkbox">目的と対象者が明確になっている</label>
+<label><input type="checkbox">入力と出力が定義されている</label>
+<label><input type="checkbox">自動制作と手動制作の違いを説明している</label>
+<label><input type="checkbox">HTMLの骨組みと部品例がある</label>
+<label><input type="checkbox">目次リンクと見出しidが一致している</label>
+<label><input type="checkbox">時間割の合計が節の分数と一致している</label>
+<label><input type="checkbox">文字のエスケープを確認した</label>
+<label><input type="checkbox">コピー機能を実際に試した</label>
+<label><input type="checkbox">ブラウザ表示と印刷プレビューを確認した</label>
+<label><input type="checkbox">自動テストと手動確認を区別して記録した</label>
+<label><input type="checkbox">未確認事項・制約を明記した</label>
+</div>
+<button class="action" onclick="copyChecklist()">チェック項目をコピー</button>
+</section>
+
+<section class="section" id="all">
+<h2>⑥ 全テンプレート一括生成</h2><p class="lead">基本仕様・対象者別説明・手動制作の案内をまとめて出力します。</p>
+<button class="action" onclick="generateAll()">一括生成</button>
+<button class="action secondary" onclick="copyText('allOut')">一括コピー</button>
+<div class="output-card"><pre id="allOut">「一括生成」を押してください。</pre></div>
+</section>
+</div></div></main>
+<footer>開発スキル・プロンプト ジェネレーター｜単一HTML・外部通信なし</footer>
+<script>
+const prompts=[
+["P1 原稿を作る",`講義の原稿（Markdown）を作ってください。
+テーマ：〔テーマ〕 対象：〔対象の人〕 全体：〔60〕分
+先頭にtitleとsubtitle。節は「## 【講義】〜（分数）」。
+講義・デモ・実践・まとめの順で、分数の合計を全体に合わせる。
+デモは:::demo、台本は:::script 3分、問いかけは:::ask、確認は:::check。
+コマンドはコードブロックで「コピペ：名前」を付ける。
+大事な一文は==黄色==で囲む。個人名・会社名は使わない。`],
+["P2 時間割の合計を確かめる",`次の原稿の節の分数を足し、全体の分数と一致するか確認してください。
+一致しない場合は修正する節と修正案を提示してください。
+原稿：〔原稿を貼る〕
+出力は「節の一覧（分数）」「合計」「直し方」の3つだけ。`],
+["P3 台本を3分にまとめる",`次の内容を講師が読み上げる台本にしてください。
+長さは約900字（3分の目安）。話し言葉で、1行1文。
+画面操作は〔ここで画面を開きます〕のように書く。
+最後に要点を三つだけまとめる。
+内容：〔内容を貼る〕`],
+["P4 確認チェックを作る",`次の節で受講者が確かめる項目を4つ作ってください。
+各項目は「〜か」で終える。目で見て確かめられる内容だけにする。
+節の内容：〔節の内容〕
+出力は:::checkの形式で、- 項目とする。`],
+["P5 見た目を青にする",`design.yamlを青基調に書き換えてください。
+色は"#rrggbb"形式で、引用符を付ける。
+見出し・線・ボタン・囲みの色を青系統で統一する。
+変更対象はdesign.yamlだけ。他のファイルは変更しない。
+変更後に検査コマンドの実行方法を案内する。
+python3 scripts/check_design.py --strict`],
+["P6 囲みを1つ増やす",`design.yamlのboxesに囲みを1つ追加してください。
+名前：〔quote〕 見出し：〔引用〕
+背景：〔#f5f3ff〕 左の線：〔#7c3aed〕
+キーは英字。値はlabel、bg、borderの3つ。
+追加場所はboxesの中。他の行は変更しない。
+使用する原稿の書き方も一例で示してください。`],
+["P7 原稿の書き間違いを探す",`次の原稿について、次の4点だけを検査してください。
+1. 閉じの:::がない囲み
+2. 見出しの末尾に分数がない節
+3. ####以降の見出し
+4. ==や**の閉じ忘れ
+見つけた場所と直し方を一覧にしてください。
+原稿：〔原稿を貼る〕`],
+["P8 エラーの意味を説明する",`次のエラーの意味を初心者にも分かる言葉で説明してください。
+修正手順は3行以内で書いてください。
+エラー：〔エラー文を貼る〕
+前提：design.yamlの色は"#rrggbb"形式、Python 3。`],
+["P9 専門用語をやさしく言い換える",`次の文を新人エンジニアにも分かる言葉にしてください。
+専門用語は残し、かっこの中に一言説明を付ける。
+1文は40字以内にする。
+文章：〔文を貼る〕`],
+["P10 動作確認の結果を報告文にする",`次の結果を上司向けの報告文にしてください。
+構成：結論、数字（テスト・主張・配色）、手動確認、残作業。
+200字以内。推測は禁止。数字は元の結果どおりに書く。
+結果：〔結果の表を貼る〕`],
+["P11 手動制作のHTMLひな形を作る",`次の仕様に沿って、手動制作できるHTMLひな形を作ってください。
+テキストエディタとブラウザだけで使える1枚HTMLにする。
+HTML・CSS・JavaScriptを1ファイルにまとめる。
+目次、時間割、見出し、囲み、台本、確認欄、コピー欄を含める。
+色はdesign.yamlの値を反映できるようにする。
+HTMLの安全性、文字エスケープ、リンク制限に注意する。
+変更対象と未確認事項を明記する。
+仕様：〔仕様を貼る〕`],
+["P12 手動制作HTMLをレビューする",`次のHTMLを初心者向けにレビューしてください。
+確認対象：HTML構造、CSS、JavaScript、目次リンク、時間割、コピー機能。
+< > &のエスケープ、危険なリンク、文字コードも確認する。
+問題は「重大度・場所・問題・修正案」で一覧にする。
+実際に実行していない検査は、未確認と明記する。
+HTML：〔HTMLを貼る〕`]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function initPrompts(){document.getElementById('promptList').innerHTML=prompts.map((p,i)=>`<details><summary>${p[0]}</summary><textarea id="prompt${i}">${esc(p[1])}</textarea><button class="action" onclick="copyText('prompt${i}')">このプロンプトをコピー</button></details>`).join('')}
+function copyText(id){const el=document.getElementById(id);const value=el.value!==undefined?el.value:el.textContent;navigator.clipboard.writeText(value).then(()=>alert('コピーしました')).catch(()=>{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);alert('選択しました。Ctrl+Cでコピーしてください。')})}
+function val(id){return document.getElementById(id).value.trim()}
+function generateBasic(){const s=`# ${val('skill')} 開発仕様テンプレート
+## 基本情報
+- バージョン：${val('version')}
+- 目的：${val('theme')}
+- 対象者：${val('aud')}
+- 使用技術：${val('tech')}
+- 制作方法：${val('method')}
+- 入力：${val('inputs')}
+- 出力：${val('outputs')}
+
+## WHY：背景・課題
+${val('problem')}
+
+## WHAT：成果物・機能
+- 入力ファイル：${val('inputs')}
+- 出力ファイル：${val('outputs')}
+- 提供機能：〔機能名・説明・完了条件を記入〕
+
+## HOW：処理の流れ
+${val('flow').split('→').map((x,i)=>`${i+1}. ${x.trim()}`).join('\n')}
+
+## 品質保証
+- 自動テスト：〔実行数／合格数／不合格数〕
+- 手動確認：〔確認項目と結果〕
+- 未確認事項：〔未確認環境・機能〕
+
+## 制約・注意事項
+〔対応環境、未対応機能、利用上の注意を記入〕
+
+## 完成判定
+- [ ] 入出力が明確
+- [ ] 実行手順が再現できる
+- [ ] テスト結果を記録した
+- [ ] 未確認事項を明記した
+- [ ] READMEで第三者が利用できる`;document.getElementById('basicOut').textContent=s}
+function generateAudience(){const p=val('product'),b=val('benefit'),l=val('limits');document.getElementById('audOut').textContent=`# ${p} 対象者別説明
+
+## クライアント向け
+${p}は、${b}ツールです。
+利用方法：〔操作手順〕
+制約：${l}
+
+## 上司向け
+目的：〔業務上の課題〕
+成果：〔確認済みの成果・数値〕
+費用：〔必要な環境・追加費用〕
+残課題：${l}
+※未測定の作業時間や未確認の効果は断定しない。
+
+## 同僚向け
+1. 必要ファイルを準備する。
+2. READMEの手順で実行する。
+3. 出力HTMLをブラウザで確認する。
+4. 設定変更後は再生成・再確認する。
+
+## 後輩向け
+1. サンプルをコピーする。
+2. 原稿を編集する。
+3. 保存して生成する。
+4. HTMLを開いて表示を確認する。
+5. エラーは全文を保存して相談する。
+
+## 開発者向け
+仕様：〔仕様書へのリンク〕
+構成：〔フォルダ構成〕
+テスト：〔テスト方法〕
+制約：${l}` }
+function makeHtml(){return `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(val('htmlTitle'))}</title>
+<style>
+${val('manualCss')}
+@media print{.copy{display:none}}
+</style>
+</head>
+<body>
+<div class="page">
+<header><h1>${esc(val('htmlTitle'))}</h1></header>
+${val('htmlBody')}
+</div>
+<script>
+document.querySelectorAll('button.copy').forEach(button=>{
+ button.addEventListener('click',async()=>{
+  const code=button.closest('.code')?.querySelector('code');
+  if(!code)return;
+  try{await navigator.clipboard.writeText(code.innerText);button.textContent='コピーしました';}
+  catch(e){button.textContent='コピーできません';}
+ });
+});
+<\/script>
+</body>
+</html>`}
+function generateHtml(){document.getElementById('htmlOut').textContent=makeHtml()}
+function downloadHtml(){const blob=new Blob([makeHtml()],{type:'text/html;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='講義.html';a.click();URL.revokeObjectURL(a.href)}
+function copyAllPrompts(){navigator.clipboard.writeText(prompts.map(p=>`## ${p[0]}\n${p[1]}`).join('\n\n')).then(()=>alert('P1〜P12をコピーしました'))}
+function copyChecklist(){const s=[...document.querySelectorAll('#checks input')].map(x=>`- [${x.checked?'x':' '}] ${x.parentElement.textContent.trim()}`).join('\n');navigator.clipboard.writeText(s).then(()=>alert('チェックリストをコピーしました'))}
+function generateAll(){generateBasic();generateAudience();const all=document.getElementById('basicOut').textContent+'\n\n---\n\n'+document.getElementById('audOut').textContent+'\n\n---\n\n# 手動制作手順\n1. UTF-8でHTMLファイルを作る。\n2. HTML骨組みを貼る。\n3. CSSを設定する。\n4. 本文と部品を追加する。\n5. ブラウザで確認する。\n6. チェックリストで検証する。\n\n# 注意\n実行していないテストを合格と記載しない。未確認事項を明記する。';document.getElementById('allOut').textContent=all}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
+initPrompts();
+</script>
+</body>
+</html>
